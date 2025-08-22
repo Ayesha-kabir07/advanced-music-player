@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Music Player</title>
+    <link rel="shortcut icon" href="favicon.png" type="image/x-icon">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #1f1c2c, #928dab);
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .player {
+            max-width: 400px;
+            margin: auto;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        img {
+            width: 100%;
+            border-radius: 15px;
+        }
+        
+        h2 {
+            margin: 15px 0 5px;
+        }
+        
+        p {
+            color: #ccc;
+            margin: 0 0 10px;
+        }
+        
+        audio {
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .controls {
+            margin-top: 10px;
+        }
+        
+        button {
+            background: #ff4757;
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            margin: 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        button:hover {
+            background: #e84118;
+        }
+        
+        .filters {
+            margin: 15px 0;
+        }
+        
+        input,
+        select {
+            padding: 8px;
+            border-radius: 8px;
+            border: none;
+            margin: 5px;
+            font-size: 14px;
+        }
+        
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        li {
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 5px 0;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        li:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="player">
+        <img id="cover" src="cover1.jpg" alt="Album Cover">
+        <h2 id="title">Song Title</h2>
+        <p id="artist">Artist Name</p>
+
+        <audio id="audio" controls></audio>
+
+        <div class="controls">
+            <button onclick="prevSong()">⏮ Prev</button>
+            <button onclick="playPause()">▶ / ⏸</button>
+            <button onclick="nextSong()">⏭ Next</button>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters">
+            <input type="text" id="search" placeholder="🔍 Search songs..." onkeyup="filterSongs()">
+            <select id="category" onchange="filterSongs()">
+            <option value="all">All Categories</option>
+            <option value="Pop">Pop</option>
+            <option value="Rock">Rock</option>
+            <option value="Classical">Classical</option>
+        </select>
+        </div>
+
+        <!-- Playlist -->
+        <ul id="playlist"></ul>
+    </div>
+
+    <script>
+        // Playlist Array with 30 songs
+        const songs = [
+            // Pop Songs (10)
+            {
+                title: "Pop Song 1",
+                artist: "Pop Artist 1",
+                src: "songs/pop1.mp3",
+                cover: "cover1.jpg",
+                category: "Pop"
+            }, {
+                title: "Pop Song 2",
+                artist: "Pop Artist 2",
+                src: "songs/pop2.mp3",
+                cover: "cover1.jpg",
+                category: "Pop"
+            }, {
+                title: "Pop Song 3",
+                artist: "Pop Artist 3",
+                src: "songs/pop3.mp3",
+                cover: "cover1.jpg",
+                category: "Pop"
+            }, {
+                title: "Pop Song 4",
+                artist: "Pop Artist 4",
+                src: "songs/pop4.mp3",
+                cover: "cover1.jpg",
+                category: "Pop"
+            }, {
+                title: "Pop Song 5",
+                artist: "Pop Artist 5",
+                src: "songs/pop5.mp3",
+                cover: "cover1.jpg",
+                category: "Pop"
+            }, {
+                title: "Pop Song 6",
+                artist: "Pop Artist 6",
+                src: "songs/pop6.mp3",
+                cover: "cover1.jpg",
+                category: "Pop"
+            }, {
+                title: "Pop Song 7",
+                artist: "Pop Artist 7",
+                src: "songs/pop7.mp3",
+                cover: "cover1.jpg",
+                category: "Pop"
+            }, {
+                title: "Pop Song 8",
+                artist: "Pop Artist 8",
+                src: "songs/pop8.mp3",
+                cover: "cover1.jpg",
+                category: "Pop"
+            }, {
+                title: "Pop Song 9",
+                artist: "Pop Artist 9",
+                src: "songs/pop9.mp3",
+                cover: "cover1.jpg",
+                category: "Pop"
+            }, {
+                title: "Pop Song 10",
+                artist: "Pop Artist 10",
+                src: "songs/pop10.mp3",
+                cover: "cover1.jpg",
+                category: "Pop"
+            },
+
+            // Rock Songs (10)
+            {
+                title: "Rock Song 1",
+                artist: "Rock Artist 1",
+                src: "songs/rock1.mp3",
+                cover: "cover2.jpg",
+                category: "Rock"
+            }, {
+                title: "Rock Song 2",
+                artist: "Rock Artist 2",
+                src: "songs/rock2.mp3",
+                cover: "cover2.jpg",
+                category: "Rock"
+            }, {
+                title: "Rock Song 3",
+                artist: "Rock Artist 3",
+                src: "songs/rock3.mp3",
+                cover: "cover2.jpg",
+                category: "Rock"
+            }, {
+                title: "Rock Song 4",
+                artist: "Rock Artist 4",
+                src: "songs/rock4.mp3",
+                cover: "cover2.jpg",
+                category: "Rock"
+            }, {
+                title: "Rock Song 5",
+                artist: "Rock Artist 5",
+                src: "songs/rock5.mp3",
+                cover: "cover2.jpg",
+                category: "Rock"
+            }, {
+                title: "Rock Song 6",
+                artist: "Rock Artist 6",
+                src: "songs/rock6.mp3",
+                cover: "cover2.jpg",
+                category: "Rock"
+            }, {
+                title: "Rock Song 7",
+                artist: "Rock Artist 7",
+                src: "songs/rock7.mp3",
+                cover: "cover2.jpg",
+                category: "Rock"
+            }, {
+                title: "Rock Song 8",
+                artist: "Rock Artist 8",
+                src: "songs/rock8.mp3",
+                cover: "cover2.jpg",
+                category: "Rock"
+            }, {
+                title: "Rock Song 9",
+                artist: "Rock Artist 9",
+                src: "songs/rock9.mp3",
+                cover: "cover2.jpg",
+                category: "Rock"
+            }, {
+                title: "Rock Song 10",
+                artist: "Rock Artist 10",
+                src: "songs/rock10.mp3",
+                cover: "cover2.jpg",
+                category: "Rock"
+            },
+
+            // Classical Songs (10)
+            {
+                title: "Classical Song 1",
+                artist: "Classical Artist 1",
+                src: "songs/classical1.mp3",
+                cover: "cover3.jpg",
+                category: "Classical"
+            }, {
+                title: "Classical Song 2",
+                artist: "Classical Artist 2",
+                src: "songs/classical2.mp3",
+                cover: "cover3.jpg",
+                category: "Classical"
+            }, {
+                title: "Classical Song 3",
+                artist: "Classical Artist 3",
+                src: "songs/classical3.mp3",    
+                cover: "cover3.jpg",
+                category: "Classical"
+            }, {
+                title: "Classical Song 4",
+                artist: "Classical Artist 4",
+                src: "songs/classical4.mp3",
+                cover: "cover3.jpg",
+                category: "Classical"
+            }, {
+                title: "Classical Song 5",
+                artist: "Classical Artist 5",
+                src: "songs/classical5.mp3",
+                cover: "cover3.jpg",
+                category: "Classical"
+            }, {
+                title: "Classical Song 6",
+                artist: "Classical Artist 6",
+                src: "songs/classical6.mp3",
+                cover: "cover3.jpg",
+                category: "Classical"
+            }
+        ];
+
+        let currentSongIndex = 0;
+        const audio = document.getElementById("audio");
+        const title = document.getElementById("title");
+        const artist = document.getElementById("artist");
+        const cover = document.getElementById("cover");
+        const playlist = document.getElementById("playlist");
+        const searchInput = document.getElementById("search");
+        const categorySelect = document.getElementById("category");
+
+        function loadSong(index) {
+            title.textContent = songs[index].title;
+            artist.textContent = songs[index].artist;
+            cover.src = songs[index].cover;
+            audio.src = songs[index].src;
+        }
+
+        function playPause() {
+            if (audio.paused) {
+                audio.play();
+            } else {
+                audio.pause();
+            }
+        }
+
+        function nextSong() {
+            currentSongIndex = (currentSongIndex + 1) % songs.length;
+            loadSong(currentSongIndex);
+            audio.play();
+        }
+
+        function prevSong() {
+            currentSongIndex = (currentSongIndex - 1 + songs.length) % songs.length;
+            loadSong(currentSongIndex);
+            audio.play();
+        }
+
+        // Filter Songs (Search + Category)
+        function filterSongs() {
+            const searchText = searchInput.value.toLowerCase();
+            const category = categorySelect.value;
+            playlist.innerHTML = "";
+
+            songs.forEach((song, index) => {
+                if (
+                    (song.title.toLowerCase().includes(searchText) ||
+                        song.artist.toLowerCase().includes(searchText)) &&
+                    (category === "all" || song.category === category)
+                ) {
+                    const li = document.createElement("li");
+                    li.textContent = `${song.title} - ${song.artist} (${song.category})`;
+                    li.onclick = () => {
+                        currentSongIndex = index;
+                        loadSong(index);
+                        audio.play();
+                    };
+                    playlist.appendChild(li);
+                }
+            });
+        }
+
+        // Auto next when song ends
+        audio.addEventListener("ended", nextSong);
+
+        // Load first song initially
+        loadSong(currentSongIndex);
+        filterSongs(); // show playlist initially
+    </script>
+
+</body>
+
+</html>
